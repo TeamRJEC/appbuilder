@@ -1,6 +1,9 @@
 # Cloud Integration App
 
-A simple Node.js application that integrates Cloudflare, Twilio, Google Drive, and Microsoft OneDrive APIs into a single REST API.
+A simple application that integrates Cloudflare, Twilio, Google Drive, and Microsoft OneDrive APIs into a single REST API. Available in two versions:
+
+1. **Cloudflare Worker** (recommended) - Serverless, globally distributed
+2. **Node.js/Express** - Traditional server deployment
 
 ## Features
 
@@ -20,6 +23,58 @@ A simple Node.js application that integrates Cloudflare, Twilio, Google Drive, a
   - Microsoft OneDrive (Client ID, Client Secret, Tenant ID, Refresh Token)
 
 ## Installation
+
+### Option A: Cloudflare Worker Deployment (Recommended)
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd appbuilder
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Login to Cloudflare:
+```bash
+npx wrangler login
+```
+
+4. Update `wrangler.toml` with your Cloudflare Account ID (optional, wrangler can auto-detect)
+
+5. Set up secrets for your worker:
+```bash
+# Cloudflare
+npx wrangler secret put CLOUDFLARE_API_TOKEN
+npx wrangler secret put CLOUDFLARE_ZONE_ID
+
+# Twilio
+npx wrangler secret put TWILIO_ACCOUNT_SID
+npx wrangler secret put TWILIO_AUTH_TOKEN
+npx wrangler secret put TWILIO_PHONE_NUMBER
+
+# Google Drive
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+npx wrangler secret put GOOGLE_REFRESH_TOKEN
+
+# Microsoft OneDrive
+npx wrangler secret put MICROSOFT_CLIENT_ID
+npx wrangler secret put MICROSOFT_CLIENT_SECRET
+npx wrangler secret put MICROSOFT_TENANT_ID
+npx wrangler secret put MICROSOFT_REFRESH_TOKEN
+```
+
+6. Deploy to Cloudflare Workers:
+```bash
+npm run worker:deploy
+```
+
+Your worker will be live at: `https://cloud-integration-app.<your-subdomain>.workers.dev`
+
+### Option B: Node.js/Express Deployment
 
 1. Clone the repository:
 ```bash
@@ -67,7 +122,25 @@ cp .env.example .env
 
 ## Usage
 
-### Start the server
+### Cloudflare Worker
+
+Test locally:
+```bash
+npm run worker:dev
+```
+This starts a local development server at `http://localhost:8787`
+
+Deploy to production:
+```bash
+npm run worker:deploy
+```
+
+View logs:
+```bash
+npm run worker:tail
+```
+
+### Node.js/Express Server
 
 Development mode (with auto-reload):
 ```bash
@@ -178,18 +251,20 @@ curl -X POST http://localhost:3000/api/cloudflare/dns-records \
 
 ```
 appbuilder/
+├── worker.js                   # Cloudflare Worker (main deployment)
+├── wrangler.toml               # Cloudflare Workers configuration
 ├── src/
 │   ├── integrations/
-│   │   ├── cloudflare.js      # Cloudflare API wrapper
-│   │   ├── twilio.js           # Twilio API wrapper
-│   │   ├── googleDrive.js      # Google Drive API wrapper
-│   │   └── oneDrive.js         # OneDrive API wrapper
+│   │   ├── cloudflare.js       # Cloudflare API wrapper (Node.js)
+│   │   ├── twilio.js           # Twilio API wrapper (Node.js)
+│   │   ├── googleDrive.js      # Google Drive API wrapper (Node.js)
+│   │   └── oneDrive.js         # OneDrive API wrapper (Node.js)
 │   ├── routes/
-│   │   ├── cloudflare.js       # Cloudflare routes
-│   │   ├── twilio.js           # Twilio routes
-│   │   ├── googleDrive.js      # Google Drive routes
-│   │   └── oneDrive.js         # OneDrive routes
-│   └── server.js               # Main Express server
+│   │   ├── cloudflare.js       # Cloudflare routes (Node.js)
+│   │   ├── twilio.js           # Twilio routes (Node.js)
+│   │   ├── googleDrive.js      # Google Drive routes (Node.js)
+│   │   └── oneDrive.js         # OneDrive routes (Node.js)
+│   └── server.js               # Main Express server (Node.js)
 ├── .env.example                # Environment variables template
 ├── .gitignore
 ├── package.json
@@ -223,6 +298,55 @@ Error:
 - Use HTTPS in production
 - Implement rate limiting for production use
 - Add authentication/authorization as needed
+- For Cloudflare Workers, secrets are automatically encrypted and secure
+
+## Why Cloudflare Workers?
+
+- **Serverless**: No infrastructure to manage
+- **Global**: Deployed to 300+ data centers worldwide
+- **Fast**: Low latency with edge computing
+- **Scalable**: Automatically scales with traffic
+- **Cost-effective**: Pay only for what you use (free tier available)
+- **Simple deployment**: One command to deploy globally
+
+## Development Tips
+
+### Testing the Worker Locally
+
+The worker can be tested locally using:
+```bash
+npm run worker:dev
+```
+
+This starts a local server that mimics the Cloudflare Workers environment.
+
+### Environment Variables vs Secrets
+
+For Cloudflare Workers:
+- Use `wrangler secret put` for sensitive data (API keys, tokens)
+- Use `[vars]` in `wrangler.toml` for non-sensitive configuration
+
+### Debugging
+
+View real-time logs from your deployed worker:
+```bash
+npm run worker:tail
+```
+
+### Updating Secrets
+
+To update a secret after deployment:
+```bash
+npx wrangler secret put SECRET_NAME
+```
+
+## API Rate Limits
+
+Be aware of rate limits for each service:
+- **Cloudflare API**: 1,200 requests per 5 minutes
+- **Twilio API**: Varies by account type
+- **Google Drive API**: 1,000 requests per 100 seconds per user
+- **Microsoft Graph API**: Varies by endpoint
 
 ## License
 

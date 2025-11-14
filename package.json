@@ -1,13 +1,16 @@
 {
   "name": "cloud-integration-app",
-  "version": "1.0.0",
-  "description": "Simple integration app connecting Cloudflare, Twilio, Google Drive, and Microsoft OneDrive",
-  "main": "src/server.js",
+  "version": "2.0.0",
+  "description": "Simple integration app connecting Cloudflare, Twilio, Google Drive, and Microsoft OneDrive - deployable as a Cloudflare Worker",
+  "main": "worker.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "wrangler deploy",
+    "worker:tail": "wrangler tail"
   },
-  "keywords": ["cloudflare", "twilio", "google-drive", "onedrive", "integration"],
+  "keywords": ["cloudflare", "twilio", "google-drive", "onedrive", "integration", "cloudflare-workers"],
   "author": "",
   "license": "MIT",
   "dependencies": {
@@ -22,6 +25,7 @@
     "body-parser": "^1.20.2"
   },
   "devDependencies": {
-    "nodemon": "^3.0.2"
+    "nodemon": "^3.0.2",
+    "wrangler": "^3.0.0"
   }
 }
